@@ -33,12 +33,14 @@ allow-direct-references = true
 packages = ["src/fjell_streamlit"]
 
 [tool.hatch.build.targets.wheel.force-include]
+"FJELL_AGENT.json" = "fjell_streamlit/guides/FJELL_AGENT.json"
+"agent" = "fjell_streamlit/guides/agent"
 "AGENTS.md" = "fjell_streamlit/guides/AGENTS.md"
 "docs" = "fjell_streamlit/guides/docs"
 "fixtures" = "fjell_streamlit/guides/fixtures"
 
 [tool.hatch.build.targets.sdist]
-include = [".streamlit", "src", "docs", "fixtures", "tests", "examples", "README.md", "AGENTS.md", "LICENSE"]
+include = ["FJELL_AGENT.json", "agent", ".streamlit", "src", "docs", "fixtures", "tests", "examples", "README.md", "AGENTS.md", "LICENSE"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
