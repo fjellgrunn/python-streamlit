@@ -1,0 +1,19 @@
+{
+  "format": "fjell.selection/1",
+  "component": "streamlit",
+  "repository": "fjellgrunn/python-streamlit",
+  "language": "python",
+  "version": "0.1.0",
+  "distribution": "source",
+  "question": "Can a coach change a season shirt while the historical match stays accurate?",
+  "why": "ItemPanel renders an authorized view of one Fjell Item inside a Streamlit session. It lets a coach submit selected fields against the version they saw. A spectator can read the same view with editing turned off.",
+  "constraints": "Use Streamlit for a Python-operated dashboard or back office. For a browser client that must receive only projected fields over HTTP, use a server projection and a browser reader. Nullable input, identity moves, bulk writes and application-level approvals need custom forms.",
+  "verify": [
+    "python -m pip install -e '.[dev]'",
+    "python -m pip check && ruff check src tests && ruff format --check src tests",
+    "mypy src && python -m pytest && python examples/check_demo.py && python -m build"
+  ],
+  "example": "examples/demo.py",
+  "playbook": "docs/playbooks.md",
+  "expected": "Change Harbor’s first shirt from 7 to 17. The match sheet stays at 7, Summit’s registration zero stays at 7, and switching off coach access removes the form."
+}
