@@ -1,20 +1,39 @@
-[![Fjell · Python · Streamlit](docs/cover.jpg)](https://getfjell.com/)
+# fjell-streamlit · Python
 
-# Fjell Streamlit for Python
+Displays a permitted Item view in Streamlit and submits changes from a guarded form. The Python host checks access and the expected state on each write.
 
-**Can a coach change a season shirt while the historical match stays accurate?** ItemPanel renders an authorized view of one Fjell Item inside a Streamlit session. It lets a coach submit selected fields against the version they saw. A spectator can read the same view with editing turned off.
+[Source release 0.1.0](https://github.com/fjellgrunn/python-streamlit/tree/a6a1ef28022ed985bed86a4cab02f9c3bfcc9fe9) · [Tests](tests) · [Integration checks](docs/playbooks.md)
 
-[Runnable example](examples/demo.py) · [Agent instructions](AGENTS.md) · [Playbooks](docs/playbooks.md) · [Fjell field guide](https://getfjell.com/)
+## Submit a partial edit
+
+Show only the permitted fields for the selected key. Recheck the write grant and compare the full saved snapshot at submission. Reject a stale form even when the intervening change affected only a hidden field.
+
+**Public API** · `ItemPanel`, `Access`, `Status`
+
+## Install in an application
+
+Use Python 3.11 or later with Git. Run this in a virtual environment.
+
+```sh
+python -m pip install 'fjell-streamlit @ git+https://github.com/fjellgrunn/python-streamlit@a6a1ef28022ed985bed86a4cab02f9c3bfcc9fe9'
+```
+
+[API reference](https://getfjell.com/streamlit.html?language=python) · [Diagram](https://getfjell.com/diagrams.html?language=python#flow-streamlit) · [Dependencies](https://getfjell.com/architecture.html?language=python#part-streamlit)
 
 ## Run the example
 
 This is a v0.1.0 source project. Start in a clean checkout with Python 3.11+ in a virtual environment.
-The practice board is entirely session-local. The two teams, match and players come from synthetic fixtures. There are no service credentials.
+The sample app uses synthetic data in one local session.
 
 ```sh
 python -m pip install .
 python -m streamlit run examples/demo.py --server.address=127.0.0.1
 ```
+
+Update the selected field from 7 to 17. The historical record and the record with the same local ID under the other parent stay at 7. Revoking write permission hides the form.
+
+<details>
+<summary>Sample application · fixture values and source</summary>
 
 Change Harbor’s first shirt from 7 to 17. The match sheet stays at 7, Summit’s registration zero stays at 7, and switching off coach access removes the form.
 
@@ -28,6 +47,8 @@ status = panel.render(
     editable=["shirt"], save=save,
 )
 ```
+
+</details>
 
 ## When to use it
 
@@ -43,7 +64,7 @@ Use Streamlit for a Python-operated dashboard or back office. For a browser clie
 4. Submit only non-nullable scalar fields declared by the view. The widget checks a proposed patch against the domain. Unchanged fields, keys, events and references survive. Your save function enforces business rules, supplies managed events and performs a conditional replacement. Raise `fjell_core.Conflict` if the expected Item is stale. Return normally only for a confirmed write.
 5. Use `Status` to show app-specific follow-up. `STALE` requires a fresh decision. `FAILED` may include an uncertain write, so re-read before considering a retry. Reader and writer exception text is kept out of the UI. A domain configuration error raises before data access.
 
-The toggle in the demo is a simulation of policy in a private practice session. Never let a production user choose their actor or permission. In a shared deployment, handle sign-out, server authorization, concurrent roster constraints and session cleanup explicitly. The sample updates one registration and deliberately preserves earlier appearances.
+The demo simulates write permission in a single session. In a deployed app, bind permissions to the authenticated user. Test sign-out, concurrent changes and session cleanup. A saved change must leave earlier records intact.
 
 ## Verify a change
 
